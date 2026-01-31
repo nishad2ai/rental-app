@@ -25,6 +25,7 @@ import {
   calculateRentalAmount,
   formatCurrency,
   formatDateTime,
+  calculateItemStatus,
 } from '../../utils/helpers';
 import { Item, RentalItem, Customer, Rental } from '../../types';
 import { differenceInHours, differenceInDays } from 'date-fns';
