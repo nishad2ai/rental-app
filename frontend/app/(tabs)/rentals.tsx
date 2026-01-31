@@ -13,6 +13,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { differenceInHours, differenceInDays } from 'date-fns';
 import { getRentals, getItems, updateRental, updateItem, addPayment } from '../../utils/storage';
 import {
   getRentalStatus,
