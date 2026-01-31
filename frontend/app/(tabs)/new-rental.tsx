@@ -159,8 +159,14 @@ export default function NewRental() {
     selectedItems.forEach(si => {
       const item = items.find(i => i.id === si.itemId);
       if (item) {
+        const newAvailableQty = item.availableQuantity - si.quantity;
+        const newStatus = calculateItemStatus({
+          ...item,
+          availableQuantity: newAvailableQty,
+        });
         updateItem(item.id, {
-          availableQuantity: item.availableQuantity - si.quantity,
+          availableQuantity: newAvailableQty,
+          status: newStatus,
         });
       }
     });
