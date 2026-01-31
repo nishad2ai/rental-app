@@ -1068,6 +1068,17 @@ const styles = StyleSheet.create({
   rateTypeTextActive: {
     color: 'white',
   },
+  durationInputContainer: {
+    marginBottom: 24,
+  },
+  durationInput: {
+    backgroundColor: 'white',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+  },
   dateTimeContainer: {
     gap: 16,
     marginBottom: 24,
@@ -1084,6 +1095,36 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#1C1C1E',
     marginBottom: 8,
+  },
+  dateTimeInputRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  dateInputWrapper: {
+    flex: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F2F2F7',
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+  },
+  timeInputWrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F2F2F7',
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+  },
+  dateTimeInput: {
+    flex: 1,
+    fontSize: 14,
+    color: '#1C1C1E',
+    padding: 0,
   },
   dateTimeDisplay: {
     flexDirection: 'row',
