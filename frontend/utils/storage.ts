@@ -1,7 +1,29 @@
-import { MMKV } from 'react-native-mmkv';
+import { Platform } from 'react-native';
 import { Category, Item, Rental, Payment, Settings } from '../types';
 
-const storage = new MMKV();
+// Web-compatible storage wrapper
+let storage: any;
+
+if (Platform.OS === 'web') {
+  // Use localStorage for web
+  storage = {
+    set: (key: string, value: string) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(key, value);
+      }
+    },
+    getString: (key: string) => {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem(key);
+      }
+      return null;
+    },
+  };
+} else {
+  // Use MMKV for native
+  const { MMKV } = require('react-native-mmkv');
+  storage = new MMKV();
+}
 
 // Keys
 const KEYS = {
