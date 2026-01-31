@@ -404,8 +404,63 @@ function RentalDurationStep({
   totalAmount,
   currency,
 }: any) {
+  const [showStartPicker, setShowStartPicker] = useState(false);
+  const [showEndPicker, setShowEndPicker] = useState(false);
+  const [durationAmount, setDurationAmount] = useState('1');
+
   const hours = differenceInHours(endDateTime, startDateTime);
   const days = differenceInDays(endDateTime, startDateTime);
+
+  const handleDurationChange = (amount: string) => {
+    setDurationAmount(amount);
+    const numAmount = parseInt(amount) || 1;
+    if (rateType === 'hourly') {
+      const newEnd = new Date(startDateTime.getTime() + numAmount * 60 * 60 * 1000);
+      setEndDateTime(newEnd);
+    } else {
+      const newEnd = new Date(startDateTime.getTime() + numAmount * 24 * 60 * 60 * 1000);
+      setEndDateTime(newEnd);
+    }
+  };
+
+  const updateStartDate = (field: 'date' | 'time', value: string) => {
+    const current = new Date(startDateTime);
+    if (field === 'date') {
+      const [year, month, day] = value.split('-').map(Number);
+      current.setFullYear(year);
+      current.setMonth(month - 1);
+      current.setDate(day);
+    } else {
+      const [hours, minutes] = value.split(':').map(Number);
+      current.setHours(hours);
+      current.setMinutes(minutes);
+    }
+    setStartDateTime(current);
+    
+    // Adjust end date to maintain duration
+    if (rateType === 'hourly') {
+      const numAmount = parseInt(durationAmount) || 1;
+      const newEnd = new Date(current.getTime() + numAmount * 60 * 60 * 1000);
+      setEndDateTime(newEnd);
+    } else {
+      const numAmount = parseInt(durationAmount) || 1;
+      const newEnd = new Date(current.getTime() + numAmount * 24 * 60 * 60 * 1000);
+      setEndDateTime(newEnd);
+    }
+  };
+
+  const formatDateInput = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const formatTimeInput = (date: Date) => {
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
 
   return (
     <View style={styles.stepContent}>
@@ -418,7 +473,10 @@ function RentalDurationStep({
             styles.rateTypeButton,
             rateType === 'hourly' && styles.rateTypeButtonActive,
           ]}
-          onPress={() => setRateType('hourly')}
+          onPress={() => {
+            setRateType('hourly');
+            handleDurationChange(durationAmount);
+          }}
         >
           <Text
             style={[
@@ -435,7 +493,10 @@ function RentalDurationStep({
             styles.rateTypeButton,
             rateType === 'daily' && styles.rateTypeButtonActive,
           ]}
-          onPress={() => setRateType('daily')}
+          onPress={() => {
+            setRateType('daily');
+            handleDurationChange(durationAmount);
+          }}
         >
           <Text
             style={[
@@ -448,32 +509,56 @@ function RentalDurationStep({
         </TouchableOpacity>
       </View>
 
+      {/* Duration Input */}
+      <View style={styles.durationInputContainer}>
+        <Text style={styles.label}>
+          Duration ({rateType === 'hourly' ? 'Hours' : 'Days'})
+        </Text>
+        <TextInput
+          style={styles.durationInput}
+          placeholder={rateType === 'hourly' ? 'Number of hours' : 'Number of days'}
+          keyboardType="numeric"
+          value={durationAmount}
+          onChangeText={handleDurationChange}
+        />
+      </View>
+
       {/* Date Time Inputs */}
       <View style={styles.dateTimeContainer}>
         <View style={styles.dateTimeGroup}>
           <Text style={styles.dateTimeLabel}>Start Date & Time</Text>
-          <View style={styles.dateTimeDisplay}>
-            <Ionicons name="calendar-outline" size={20} color="#007AFF" />
-            <Text style={styles.dateTimeText}>
-              {formatDateTime(startDateTime.getTime())}
-            </Text>
+          
+          <View style={styles.dateTimeInputRow}>
+            <View style={styles.dateInputWrapper}>
+              <Ionicons name="calendar-outline" size={18} color="#007AFF" style={{ marginRight: 8 }} />
+              <TextInput
+                style={styles.dateTimeInput}
+                value={formatDateInput(startDateTime)}
+                onChangeText={(value) => updateStartDate('date', value)}
+                placeholder="YYYY-MM-DD"
+              />
+            </View>
+            
+            <View style={styles.timeInputWrapper}>
+              <Ionicons name="time-outline" size={18} color="#007AFF" style={{ marginRight: 8 }} />
+              <TextInput
+                style={styles.dateTimeInput}
+                value={formatTimeInput(startDateTime)}
+                onChangeText={(value) => updateStartDate('time', value)}
+                placeholder="HH:MM"
+              />
+            </View>
           </View>
-          <Text style={styles.dateTimeHelper}>
-            (Using current time for demo. In production, add date/time picker)
-          </Text>
         </View>
 
         <View style={styles.dateTimeGroup}>
-          <Text style={styles.dateTimeLabel}>End Date & Time</Text>
+          <Text style={styles.dateTimeLabel}>End Date & Time (Auto-calculated)</Text>
           <View style={styles.dateTimeDisplay}>
-            <Ionicons name="calendar-outline" size={20} color="#007AFF" />
+            <Ionicons name="calendar-outline" size={20} color="#8E8E93" />
             <Text style={styles.dateTimeText}>
               {formatDateTime(endDateTime.getTime())}
             </Text>
           </View>
-          <Text style={styles.dateTimeHelper}>
-            (Using +1 day for demo. In production, add date/time picker)
-          </Text>
         </View>
       </View>
 
@@ -481,7 +566,7 @@ function RentalDurationStep({
       <View style={styles.durationSummary}>
         <Text style={styles.durationLabel}>Duration:</Text>
         <Text style={styles.durationValue}>
-          {rateType === 'hourly' ? `${hours} hours` : `${days} days`}
+          {rateType === 'hourly' ? `${Math.max(1, hours)} hours` : `${Math.max(1, days)} days`}
         </Text>
       </View>
 
