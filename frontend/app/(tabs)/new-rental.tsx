@@ -175,26 +175,33 @@ export default function NewRental() {
     // Save rental
     addRental(rental);
 
-    Alert.alert('Success', 'Rental created successfully', [
-      {
-        text: 'OK',
-        onPress: () => {
-          // Reset form
-          setStep(1);
-          setSelectedItems([]);
-          setCustomer({
-            name: '',
-            phone: '',
-            photo: '',
-            idDocument: '',
-            notes: '',
-          });
-          setAdvancePaid('0');
-          loadItems();
-          router.push('/rentals');
+    // Reset form
+    setStep(1);
+    setSelectedItems([]);
+    setCustomer({
+      name: '',
+      phone: '',
+      photo: '',
+      idDocument: '',
+      notes: '',
+    });
+    setAdvancePaid('0');
+    setStartDateTime(new Date());
+    setEndDateTime(new Date(Date.now() + 24 * 60 * 60 * 1000));
+    
+    // Show success and redirect to home
+    Alert.alert(
+      'Success!',
+      `Rental created successfully!\n\nTotal: ${formatCurrency(totalAmount, settings.currency)}\nAdvance Paid: ${formatCurrency(advance, settings.currency)}\nBalance: ${formatCurrency(totalAmount - advance, settings.currency)}`,
+      [
+        {
+          text: 'OK',
+          onPress: () => {
+            router.push('/(tabs)');
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const handleBack = () => {
