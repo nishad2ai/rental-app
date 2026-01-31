@@ -23,10 +23,10 @@ export default function Dashboard() {
     todayRevenue: 0,
   });
 
-  const loadStats = async () => {
-    const items: Item[] = await getItems();
-    const rentals: Rental[] = await getRentals();
-    const settings = await getSettings();
+  const loadStats = () => {
+    const items: Item[] = getItems();
+    const rentals: Rental[] = getRentals();
+    const settings = getSettings();
     const now = Date.now();
     const todayStart = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
 
@@ -58,9 +58,9 @@ export default function Dashboard() {
     loadStats();
   }, []);
 
-  const onRefresh = async () => {
+  const onRefresh = () => {
     setRefreshing(true);
-    await loadStats();
+    loadStats();
     setRefreshing(false);
   };
 
