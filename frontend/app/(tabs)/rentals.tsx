@@ -275,9 +275,42 @@ function RentalDetailsModal({
   };
 
   const handleReturnItems = () => {
+    const now = Date.now();
+    const isLate = now > rental.endDateTime;
+    
+    let lateFee = 0;
+    let lateMessage = '';
+    
+    if (isLate) {
+      // Calculate additional charges for late return
+      const lateHours = differenceInHours(now, rental.endDateTime);
+      const lateDays = differenceInDays(now, rental.endDateTime);
+      
+      // Calculate late fee based on original rate type
+      rental.items.forEach(ri => {
+        const item = items.find(i => i.id === ri.itemId);
+        if (item) {
+          if (rental.rateType === 'hourly') {
+            lateFee += item.hourlyRate * lateHours * ri.quantity;
+          } else {
+            lateFee += item.dailyRate * Math.max(1, lateDays) * ri.quantity;
+          }
+        }
+      });
+      
+      const duration = rental.rateType === 'hourly' 
+        ? `${lateHours} hours` 
+        : `${Math.max(1, lateDays)} days`;
+      
+      lateMessage = `\n\nLate Return: ${duration}\nAdditional Charge: ${formatCurrency(lateFee)}`;
+    }
+    
+    const newTotalAmount = rental.totalAmount + lateFee;
+    const newBalance = newTotalAmount - rental.advancePaid;
+    
     Alert.alert(
       'Return Items',
-      'Mark all items as returned and close this rental?',
+      `Mark all items as returned and close this rental?${lateMessage}${lateFee > 0 ? `\n\nNew Total: ${formatCurrency(newTotalAmount)}\nNew Balance: ${formatCurrency(newBalance)}` : ''}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -293,14 +326,25 @@ function RentalDetailsModal({
               }
             });
 
-            // Mark rental as completed
+            // Update rental with late fees if applicable
             updateRental(rental.id, {
               status: 'completed',
-              completedAt: Date.now(),
+              completedAt: now,
+              totalAmount: newTotalAmount,
+              balanceAmount: newBalance,
             });
 
-            Alert.alert('Success', 'Items returned successfully');
-            onUpdate();
+            if (lateFee > 0) {
+              Alert.alert(
+                'Items Returned',
+                `Late fee of ${formatCurrency(lateFee)} has been added.\n\nNew Total: ${formatCurrency(newTotalAmount)}\nBalance Due: ${formatCurrency(newBalance)}`,
+                [{ text: 'OK', onPress: onUpdate }]
+              );
+            } else {
+              Alert.alert('Success', 'Items returned successfully', [
+                { text: 'OK', onPress: onUpdate }
+              ]);
+            }
           },
         },
       ]
