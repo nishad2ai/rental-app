@@ -1,6 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Category, Item, Rental, Payment, Settings } from '../types';
 
+// In-memory cache for synchronous access
+let cache: {
+  [key: string]: any;
+} = {};
+
+let initialized = false;
+
 // Keys
 const KEYS = {
   CATEGORIES: 'categories',
@@ -10,136 +17,148 @@ const KEYS = {
   SETTINGS: 'settings',
 };
 
-// Generic storage functions
-export const saveData = async <T>(key: string, data: T): Promise<void> => {
+// Initialize cache from AsyncStorage
+export const initializeStorage = async () => {
+  if (initialized) return;
+  
   try {
-    await AsyncStorage.setItem(key, JSON.stringify(data));
+    const keys = Object.values(KEYS);
+    const values = await AsyncStorage.multiGet(keys);
+    
+    values.forEach(([key, value]) => {
+      if (value) {
+        try {
+          cache[key] = JSON.parse(value);
+        } catch (e) {
+          cache[key] = null;
+        }
+      }
+    });
+    
+    initialized = true;
   } catch (error) {
-    console.error('Error saving data:', error);
+    console.error('Error initializing storage:', error);
   }
 };
 
-export const getData = async <T>(key: string): Promise<T | null> => {
-  try {
-    const data = await AsyncStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error getting data:', error);
-    return null;
-  }
+// Generic storage functions (synchronous with cache)
+export const saveData = <T>(key: string, data: T): void => {
+  cache[key] = data;
+  AsyncStorage.setItem(key, JSON.stringify(data)).catch(err => 
+    console.error('Error saving data:', err)
+  );
+};
+
+export const getData = <T>(key: string): T | null => {
+  return cache[key] || null;
 };
 
 // Categories
-export const saveCategories = async (categories: Category[]): Promise<void> => {
-  await saveData(KEYS.CATEGORIES, categories);
+export const saveCategories = (categories: Category[]): void => {
+  saveData(KEYS.CATEGORIES, categories);
 };
 
-export const getCategories = async (): Promise<Category[]> => {
-  const categories = await getData<Category[]>(KEYS.CATEGORIES);
-  return categories || [];
+export const getCategories = (): Category[] => {
+  return getData<Category[]>(KEYS.CATEGORIES) || [];
 };
 
-export const addCategory = async (category: Category): Promise<void> => {
-  const categories = await getCategories();
+export const addCategory = (category: Category): void => {
+  const categories = getCategories();
   categories.push(category);
-  await saveCategories(categories);
+  saveCategories(categories);
 };
 
-export const updateCategory = async (id: string, updates: Partial<Category>): Promise<void> => {
-  const categories = await getCategories();
+export const updateCategory = (id: string, updates: Partial<Category>): void => {
+  const categories = getCategories();
   const index = categories.findIndex(c => c.id === id);
   if (index !== -1) {
     categories[index] = { ...categories[index], ...updates };
-    await saveCategories(categories);
+    saveCategories(categories);
   }
 };
 
-export const deleteCategory = async (id: string): Promise<void> => {
-  const categories = await getCategories();
+export const deleteCategory = (id: string): void => {
+  const categories = getCategories();
   const filtered = categories.filter(c => c.id !== id);
-  await saveCategories(filtered);
+  saveCategories(filtered);
 };
 
 // Items
-export const saveItems = async (items: Item[]): Promise<void> => {
-  await saveData(KEYS.ITEMS, items);
+export const saveItems = (items: Item[]): void => {
+  saveData(KEYS.ITEMS, items);
 };
 
-export const getItems = async (): Promise<Item[]> => {
-  const items = await getData<Item[]>(KEYS.ITEMS);
-  return items || [];
+export const getItems = (): Item[] => {
+  return getData<Item[]>(KEYS.ITEMS) || [];
 };
 
-export const addItem = async (item: Item): Promise<void> => {
-  const items = await getItems();
+export const addItem = (item: Item): void => {
+  const items = getItems();
   items.push(item);
-  await saveItems(items);
+  saveItems(items);
 };
 
-export const updateItem = async (id: string, updates: Partial<Item>): Promise<void> => {
-  const items = await getItems();
+export const updateItem = (id: string, updates: Partial<Item>): void => {
+  const items = getItems();
   const index = items.findIndex(i => i.id === id);
   if (index !== -1) {
     items[index] = { ...items[index], ...updates };
-    await saveItems(items);
+    saveItems(items);
   }
 };
 
-export const deleteItem = async (id: string): Promise<void> => {
-  const items = await getItems();
+export const deleteItem = (id: string): void => {
+  const items = getItems();
   const filtered = items.filter(i => i.id !== id);
-  await saveItems(filtered);
+  saveItems(filtered);
 };
 
 // Rentals
-export const saveRentals = async (rentals: Rental[]): Promise<void> => {
-  await saveData(KEYS.RENTALS, rentals);
+export const saveRentals = (rentals: Rental[]): void => {
+  saveData(KEYS.RENTALS, rentals);
 };
 
-export const getRentals = async (): Promise<Rental[]> => {
-  const rentals = await getData<Rental[]>(KEYS.RENTALS);
-  return rentals || [];
+export const getRentals = (): Rental[] => {
+  return getData<Rental[]>(KEYS.RENTALS) || [];
 };
 
-export const addRental = async (rental: Rental): Promise<void> => {
-  const rentals = await getRentals();
+export const addRental = (rental: Rental): void => {
+  const rentals = getRentals();
   rentals.push(rental);
-  await saveRentals(rentals);
+  saveRentals(rentals);
 };
 
-export const updateRental = async (id: string, updates: Partial<Rental>): Promise<void> => {
-  const rentals = await getRentals();
+export const updateRental = (id: string, updates: Partial<Rental>): void => {
+  const rentals = getRentals();
   const index = rentals.findIndex(r => r.id === id);
   if (index !== -1) {
     rentals[index] = { ...rentals[index], ...updates };
-    await saveRentals(rentals);
+    saveRentals(rentals);
   }
 };
 
 // Payments
-export const savePayments = async (payments: Payment[]): Promise<void> => {
-  await saveData(KEYS.PAYMENTS, payments);
+export const savePayments = (payments: Payment[]): void => {
+  saveData(KEYS.PAYMENTS, payments);
 };
 
-export const getPayments = async (): Promise<Payment[]> => {
-  const payments = await getData<Payment[]>(KEYS.PAYMENTS);
-  return payments || [];
+export const getPayments = (): Payment[] => {
+  return getData<Payment[]>(KEYS.PAYMENTS) || [];
 };
 
-export const addPayment = async (payment: Payment): Promise<void> => {
-  const payments = await getPayments();
+export const addPayment = (payment: Payment): void => {
+  const payments = getPayments();
   payments.push(payment);
-  await savePayments(payments);
+  savePayments(payments);
 };
 
 // Settings
-export const saveSettings = async (settings: Settings): Promise<void> => {
-  await saveData(KEYS.SETTINGS, settings);
+export const saveSettings = (settings: Settings): void => {
+  saveData(KEYS.SETTINGS, settings);
 };
 
-export const getSettings = async (): Promise<Settings> => {
-  const settings = await getData<Settings>(KEYS.SETTINGS);
-  return settings || {
+export const getSettings = (): Settings => {
+  return getData<Settings>(KEYS.SETTINGS) || {
     shopName: 'My Rental Shop',
     currency: '₹',
     defaultRateType: 'daily',
