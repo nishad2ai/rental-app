@@ -118,8 +118,13 @@ export default function NewRental() {
       }
       setStep(3);
     } else if (step === 3) {
-      if (!customer.name.trim() || !customer.phone.trim()) {
-        Alert.alert('Error', 'Please enter customer name and phone');
+      // Relaxed validation - only name and phone required
+      if (!customer.name.trim()) {
+        Alert.alert('Error', 'Please enter customer name');
+        return;
+      }
+      if (!customer.phone.trim()) {
+        Alert.alert('Error', 'Please enter customer phone number');
         return;
       }
       setStep(4);
